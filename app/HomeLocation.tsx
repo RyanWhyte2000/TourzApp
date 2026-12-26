@@ -3,13 +3,18 @@
 import { LocateFixed, MapPin, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { destinations, discoveryHref, nearestDestination, type Destination } from "@/lib/discovery/location";
+import { eventsHref, type EventFilters } from "@/lib/events/filters";
 import styles from "./home.module.css";
 
-export default function HomeLocation({ destination, category }: { destination: Destination | ""; category: string }) {
+export default function HomeLocation({ destination, category, eventFilters }: { destination: Destination | ""; category: string; eventFilters?: EventFilters }) {
   const [selected, setSelected] = useState<Destination | "">(destination);
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
   const request = useRef(0);
+
+  function href(town: Destination | "") {
+    return eventFilters ? eventsHref(town, eventFilters) : discoveryHref(town, category);
+  }
 
   function locate() {
     if (!navigator.geolocation) {
@@ -28,7 +33,7 @@ export default function HomeLocation({ destination, category }: { destination: D
         return;
       }
       setSelected(town);
-      window.location.assign(discoveryHref(town, category));
+      window.location.assign(href(town));
     }, () => {
       if (current !== request.current) return;
       setLocating(false);
@@ -37,11 +42,11 @@ export default function HomeLocation({ destination, category }: { destination: D
   }
 
   return (
-    <form className={styles.locationForm} action="/" method="get"
+    <form className={styles.locationForm} action={eventFilters ? "/events" : "/"} method="get"
       onSubmit={event => {
         event.preventDefault();
         request.current++;
-        window.location.assign(discoveryHref(selected, category));
+        window.location.assign(href(selected));
       }}>
       <div className={styles.locationField}>
         <MapPin size={22} aria-hidden="true" />
@@ -58,7 +63,8 @@ export default function HomeLocation({ destination, category }: { destination: D
           </select>
         </div>
       </div>
-      {category !== "all" && <input type="hidden" name="category" value={category} />}
+      {!eventFilters && category !== "all" && <input type="hidden" name="category" value={category} />}
+      {eventFilters && <><input type="hidden" name="date" value={eventFilters.date} /><input type="hidden" name="type" value={eventFilters.type} /></>}
       <button type="button" className={styles.locateButton} disabled={locating} onClick={locate}>
         <LocateFixed size={19} aria-hidden="true" /> {locating ? "Locating…" : "Use my location"}
       </button>

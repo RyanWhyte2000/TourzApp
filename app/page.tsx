@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BedDouble, CarFront, Compass, Home, MapPin, Palmtree, UtensilsCrossed, UsersRound } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, CarFront, Compass, Home, MapPin, Palmtree, UtensilsCrossed, UsersRound } from "lucide-react";
 import PageShell from "./PageShell";
 import JamaicaSlideshow from "./JamaicaSlideshow";
 import HomeLocation from "./HomeLocation";
 import ListingCard from "./ListingCard";
+import NearbyEvents from "./events/NearbyEvents";
+import { eventsHref } from "@/lib/events/filters";
 import { categoryFeatureFlags } from "@/lib/feature-flags";
 import { getListings } from "@/lib/listings/queries";
 import { browseHref, destinations, discoveryHref, parseDestination, type Destination } from "@/lib/discovery/location";
@@ -81,6 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Link href={discoveryHref(destination)} prefetch={false} className={styles.chip} aria-current={selectedCategory === "all" ? "page" : undefined}><Compass size={20} /> All experiences</Link>
             {enabledCategories.map(({ key, label, icon: Icon }) => <Link key={key} href={discoveryHref(destination, key)} prefetch={false} className={styles.chip} aria-current={selectedCategory === key ? "page" : undefined}><Icon size={20} /> {label}</Link>)}
             <Link href={browseHref("/local-driver", destination)} className={styles.chip}><UsersRound size={20} /> Local drivers <ArrowRight size={14} /></Link>
+            <Link href={eventsHref(destination)} prefetch={false} className={styles.chip}><CalendarDays size={20} /> Events Near You <ArrowRight size={14} /></Link>
           </nav>
 
           <JamaicaSlideshow>
@@ -100,6 +103,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             {visibleCategories.map(category => <Suspense key={`${category.key}-${destination}`} fallback={<ListingSkeleton label={category.heading} />}>
               <DiscoverySection category={category} destination={destination} />
             </Suspense>)}
+            {selectedCategory === "all" && <Suspense key={`events-${destination}`} fallback={<ListingSkeleton label="Events Near You" />}><NearbyEvents destination={destination} /></Suspense>}
           </section>
 
           <section className={styles.section} id="experiences">
@@ -110,6 +114,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <span className={styles.categoryIcon}><Icon size={21} /></span><span>{label} <ArrowRight size={20} /></span>
               </Link>)}
               <Link href={browseHref("/local-driver", destination)} className={styles.experienceCard} style={{ backgroundImage: "linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80)" }}><span className={styles.categoryIcon}><UsersRound size={21} /></span><span>Local drivers <ArrowRight size={20} /></span></Link>
+              <Link href={eventsHref(destination)} prefetch={false} className={styles.experienceCard} style={{ background: "linear-gradient(145deg,#266d52,#123d30)" }}><span className={styles.categoryIcon}><CalendarDays size={21} /></span><span>Events Near You <ArrowRight size={20} /></span></Link>
             </div>
           </section>
 

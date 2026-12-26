@@ -57,7 +57,7 @@
 .empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #f8faf8; color: var(--muted); font-size: 14px; }
 .skeleton { min-height: 270px; border-radius: 17px; background: linear-gradient(140deg,#f0f3f0,#f9faf9); }
 .section { padding: 42px 0 36px; }
-.experienceGrid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
+.experienceGrid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 14px; }
 .experienceCard { display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; padding: 15px; color: #fff; background-position: center; background-size: cover; background-color: #194b3b; border-radius: 16px; transition: transform .2s; }
 .experienceCard:hover { transform: translateY(-3px); }
 .experienceCard > span:last-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 16px; font-weight: 700; }
