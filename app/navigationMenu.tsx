@@ -17,7 +17,6 @@ export default function NavigationMenuDemo({ authControl }: { authControl?: Reac
   const pathname = usePathname();
   const navigation = [
     { label: "Home", href: "/", icon: Home },
-    { label: "Plan a Trip", href: "/plan", icon: CarFront },
     { label: "About Us", href: "/about", icon: Info },
     { label: "Become a Host", href: "/become-a-host", icon: UsersRound },
     { label: "Help Center", href: "/help", icon: LifeBuoy },
