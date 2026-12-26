@@ -3,17 +3,17 @@
 import { LocateFixed, MapPin, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { destinations, discoveryHref, nearestDestination, type Destination } from "@/lib/discovery/location";
-import { eventsHref, type EventFilters } from "@/lib/events/filters";
+import { eventsHref, homeEventsHref, type EventDate, type EventFilters } from "@/lib/events/filters";
 import styles from "./home.module.css";
 
-export default function HomeLocation({ destination, category, eventFilters }: { destination: Destination | ""; category: string; eventFilters?: EventFilters }) {
+export default function HomeLocation({ destination, category, eventFilters, homeEventDate }: { destination: Destination | ""; category: string; eventFilters?: EventFilters; homeEventDate?: EventDate }) {
   const [selected, setSelected] = useState<Destination | "">(destination);
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
   const request = useRef(0);
 
   function href(town: Destination | "") {
-    return eventFilters ? eventsHref(town, eventFilters) : discoveryHref(town, category);
+    return eventFilters ? eventsHref(town, eventFilters) : homeEventDate && category === "all" ? homeEventsHref(town, homeEventDate) : discoveryHref(town, category);
   }
 
   function locate() {
@@ -64,12 +64,13 @@ export default function HomeLocation({ destination, category, eventFilters }: { 
         </div>
       </div>
       {!eventFilters && category !== "all" && <input type="hidden" name="category" value={category} />}
+      {!eventFilters && homeEventDate && homeEventDate !== "upcoming" && category === "all" && <input type="hidden" name="date" value={homeEventDate} />}
       {eventFilters && <><input type="hidden" name="date" value={eventFilters.date} /><input type="hidden" name="type" value={eventFilters.type} /></>}
       <button type="button" className={styles.locateButton} disabled={locating} onClick={locate}>
         <LocateFixed size={19} aria-hidden="true" /> {locating ? "Locating…" : "Use my location"}
       </button>
       <button type="submit" className={styles.searchButton}><Search size={19} aria-hidden="true" /> Explore</button>
-      <p className={styles.locationNote} role="status">{message || "Device location is matched to the nearest supported town. You can also choose manually."}</p>
+      <p className={styles.locationNote} role="status">{message || "Device location matches the nearest supported town."}</p>
     </form>
   );
 }

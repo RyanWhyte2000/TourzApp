@@ -42,6 +42,14 @@ export function eventsHref(destination: Destination | "", filters: EventFilters 
   return `/events${query.size ? "?" + query.toString() : ""}`;
 }
 
+/** Location-aware homepage event filters stay on the discovery page. */
+export function homeEventsHref(destination: Destination | "", date: EventDate = "upcoming") {
+  const query = new URLSearchParams();
+  if (destination) query.set("where", destination);
+  if (date !== "upcoming") query.set("date", date);
+  return `/${query.size ? "?" + query.toString() : ""}#nearby`;
+}
+
 // Jamaica uses UTC-05:00 year-round. Calculate local midnight and use
 // half-open [start, end) windows, independent of the server's timezone.
 const dayMs = 86400000;
