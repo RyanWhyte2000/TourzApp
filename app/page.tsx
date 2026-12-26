@@ -9,7 +9,7 @@ import NearbyEvents from "./events/NearbyEvents";
 import { eventsHref, homeEventsHref, parseEventFilters } from "@/lib/events/filters";
 import { categoryFeatureFlags } from "@/lib/feature-flags";
 import { getListings } from "@/lib/listings/queries";
-import { browseHref, destinations, discoveryHref, parseDestination, type Destination } from "@/lib/discovery/location";
+import { browseHref, discoveryHref, parseDestination, type Destination } from "@/lib/discovery/location";
 import styles from "./home.module.css";
 
 const categories = [
@@ -23,7 +23,7 @@ type Category = (typeof categories)[number];
 
 const faqs = [
   ["Can I arrange pickup from my hotel?", "Browse transport options and enter your pickup and drop-off locations. Confirm the exact meeting point, pickup time, luggage space, and any additional charges with the provider. Hotel pickup is not automatically included."],
-  ["Which currency are prices shown in?", "Booking prices and trip-planner estimates are shown in US dollars (USD). Review the service fee and total at checkout. Payment is arranged with the provider, so confirm the accepted currency and payment method before you travel."],
+  ["Which currency are prices shown in?", "Booking prices are shown in US dollars (USD). Review the service fee and total at checkout. Payment is arranged with the provider, so confirm the accepted currency and payment method before you travel."],
   ["Is this suitable for children?", "Suitability varies by stay, restaurant, transport service, and activity. Confirm age limits, child pricing, car seats, and accessibility requirements with the provider before reserving."],
   ["What should I bring?", "Start with comfortable clothing, sun protection, water, and footwear suited to your plans. Ask the provider about equipment, dress requirements, and anything specific to your visit."],
   ["What is included, and can I cancel?", "Read the listing highlights and price details, then confirm inclusions, timings, and cancellation terms with the provider before reserving. Transport, meals, guides, and attraction entry should only be assumed included when explicitly confirmed."],
@@ -90,8 +90,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <JamaicaSlideshow>
             <div className={styles.heroContent}>
               <h2>Experience the island, your way.</h2>
-              <p className={styles.heroDescription}>Discover what’s happening today, or plan your next escape.</p>
-              <div className={styles.heroActions}><a href="#nearby" className={styles.primary}>Explore Jamaica <ArrowRight size={17} /></a><Link href="/plan" className={styles.heroSecondary}>Plan a trip <ArrowRight size={15} /></Link></div>
+              <p className={styles.heroDescription}>Discover what’s happening today and explore the island.</p>
+              <div className={styles.heroActions}><a href="#nearby" className={styles.primary}>Explore Jamaica <ArrowRight size={17} /></a></div>
             </div>
           </JamaicaSlideshow>
 
@@ -117,17 +117,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </Link>)}
               <Link href={browseHref("/local-driver", destination)} className={styles.experienceCard} style={{ backgroundImage: "linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80)" }}><span className={styles.categoryIcon}><UsersRound size={21} /></span><span>Local drivers <ArrowRight size={20} /></span></Link>
             </div>
-          </section>
-
-          <section id="find-your-place" className={styles.planBanner}>
-            <div><p className={styles.kicker}>Your itinerary, your way</p><h2>Make room for adventure.</h2><p>Build a free itinerary with daily ideas, a budget in USD and a plan you can share.</p></div>
-            <form action="/plan" className={styles.destinationForm}>
-              <label htmlFor="destination">Where are you staying?</label>
-              <select id="destination" name="destination" defaultValue={`${destination || "Montego Bay"}, Jamaica`}>
-                {destinations.map(town => <option key={town.name} value={`${town.name}, Jamaica`}>{town.name}</option>)}
-              </select>
-              <button className={styles.primary} type="submit">Plan my trip <ArrowRight size={17} /></button>
-            </form>
           </section>
 
           <section className={styles.faqSection}><div><h2>Good to know before you go</h2><Link href="/help" className={styles.helpLink}>Visit the help centre <ArrowRight size={16} /></Link></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
