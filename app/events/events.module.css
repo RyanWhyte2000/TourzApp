@@ -37,3 +37,27 @@
 @media(max-width:760px) { .card { border-radius: 13px; } .cardBody { padding: 11px; } .cardBody h3 { font-size: 15px; } }
 @media(max-width:390px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .cardBody { padding: 9px; } .date,.venue,.price,.ticket { font-size: 11px; } .type { font-size: 10px; padding: 5px 7px; } }
 @media(max-width:340px) { .grid { grid-template-columns: 1fr; } }
+
+/* Event cards use their actual organizer artwork, not placeholder events. */
+.card { transition: box-shadow .18s, border-color .18s; }
+.card:hover { border-color: #c9dbce; box-shadow: 0 7px 22px #172b2410; }
+.poster { aspect-ratio: 4/5; background: #e7f1e9; }
+.type { border-radius: 999px; }
+.cardBody { min-width: 0; }
+.ticket svg { flex-shrink: 0; }
+@media (max-width: 390px) {
+  .ticket { padding: 9px 8px; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+/* Homepage artwork is the focal point; details and actions stay readable below. */
+.marketplaceCard { border-radius: 16px; box-shadow: none; }
+.marketplaceCard .poster { aspect-ratio: 3/4; }
+.marketplaceCard .cardBody { padding: 13px 14px; gap: 8px; }
+.marketplaceCard .cardBody h3 { font-size: 18px; line-height: 1.28; }
+.marketplaceCard .ticket { background: #146044; color: #fff; }
+.marketplaceCard .ticket:hover { background: #104d37; }
+@media (max-width: 760px) {
+  .marketplaceCard { border-radius: 12px; }
+  .marketplaceCard .cardBody { padding: 10px; }
+  .marketplaceCard .cardBody h3 { font-size: 15px; }
+}
