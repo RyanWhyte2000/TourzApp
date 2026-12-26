@@ -82,3 +82,34 @@ test("homepage event date is propagated to section, location control and dedicat
   assert.equal(tree.find(node => node.type === "home-location").props.homeEventDate, "weekend");
   assert.equal(links[1].props.href, "/events?where=Kingston&date=weekend");
 });
+
+test("marketplace homepage has compact location search and no slideshow or trip planner", async () => {
+  const { tree, links } = await getPage({});
+  assert.equal(tree.find(node => node.type === "home-location").props.compact, true);
+  assert.equal(tree.some(node => node.type === "jamaica-slideshow"), false);
+  assert.equal(tree.some(node => node.props.href === "/plan"), false);
+  assert.ok(links.some(link => content(link).trim() === "Local drivers"));
+  assert.ok(tree.some(node => node.type === "h1" && content(node) === "Discover something new."));
+});
+
+test("marketplace event card retains event fields, organizer artwork and ticket action", () => {
+  const cardSource = ts.transpileModule(readFileSync(new URL("../app/events/EventCard.tsx", import.meta.url), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  }).outputText;
+  const cardExports = {};
+  const styles = { card: "card", marketplaceCard: "marketplaceCard" };
+  vm.runInNewContext(cardSource, { exports: cardExports, require: name => name === "./events.module.css"
+    ? { __esModule: true, default: styles } : name === "@/lib/events/filters" ? modules[name] : require(name) });
+  // Isolated component fixture, never published or inserted into Supabase.
+  const event = { id: "test", title: "Test event", event_type: "music", town: "Kingston", venue: "Test venue",
+    starts_at: "2027-01-02T20:00:00Z", ends_at: null, description: "Test description", organizer: null,
+    image_url: "https://example.com/flyer.jpg", ticket_url: "https://example.com/tickets", price_from: 0, currency: "JMD" };
+  const card = cardExports.default({ event, variant: "marketplace" });
+  const nodes = elements(card);
+  assert.match(card.props.className, /marketplaceCard/);
+  assert.equal(nodes.find(node => node.type === "img").props.src, event.image_url);
+  assert.equal(content(nodes.find(node => node.type === "h3")), event.title);
+  assert.equal(nodes.find(node => node.type === "a").props.href, event.ticket_url);
+  assert.ok(content(card).includes("Free"));
+  assert.ok(content(card).includes("Test venue"));
+});
