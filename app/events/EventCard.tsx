@@ -6,12 +6,12 @@ import styles from "./events.module.css";
 const day = new Intl.DateTimeFormat("en-JM", { timeZone: "America/Jamaica", weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const time = new Intl.DateTimeFormat("en-JM", { timeZone: "America/Jamaica", hour: "numeric", minute: "2-digit" });
 
-export default function EventCard({ event }: { event: TourzEvent }) {
+export default function EventCard({ event, variant = "default" }: { event: TourzEvent; variant?: "default" | "marketplace" }) {
   const image = safeHttpsUrl(event.image_url);
   const ticket = safeHttpsUrl(event.ticket_url);
   const price = event.price_from === null ? "Price not listed" : Number(event.price_from) === 0 ? "Free" : `From ${new Intl.NumberFormat("en-JM", { style: "currency", currency: event.currency, currencyDisplay: "code", maximumFractionDigits: 2 }).format(Number(event.price_from))}`;
   const type = eventTypes.find(option => option.value === event.event_type)?.label ?? "Event";
-  return <article className={styles.card}>
+  return <article className={variant === "marketplace" ? `${styles.card} ${styles.marketplaceCard}` : styles.card}>
     <div className={styles.poster}>
       {image ? (
         // Public organizer-hosted flyers can use any HTTPS host; no server-side image proxy.
