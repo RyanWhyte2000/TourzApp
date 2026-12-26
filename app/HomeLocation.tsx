@@ -6,7 +6,7 @@ import { destinations, discoveryHref, nearestDestination, type Destination } fro
 import { eventsHref, homeEventsHref, type EventDate, type EventFilters } from "@/lib/events/filters";
 import styles from "./home.module.css";
 
-export default function HomeLocation({ destination, category, eventFilters, homeEventDate }: { destination: Destination | ""; category: string; eventFilters?: EventFilters; homeEventDate?: EventDate }) {
+export default function HomeLocation({ destination, category, eventFilters, homeEventDate, compact = false }: { destination: Destination | ""; category: string; eventFilters?: EventFilters; homeEventDate?: EventDate; compact?: boolean }) {
   const [selected, setSelected] = useState<Destination | "">(destination);
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
@@ -67,10 +67,10 @@ export default function HomeLocation({ destination, category, eventFilters, home
       {!eventFilters && homeEventDate && homeEventDate !== "upcoming" && category === "all" && <input type="hidden" name="date" value={homeEventDate} />}
       {eventFilters && <><input type="hidden" name="date" value={eventFilters.date} /><input type="hidden" name="type" value={eventFilters.type} /></>}
       <button type="button" className={styles.locateButton} disabled={locating} onClick={locate}>
-        <LocateFixed size={19} aria-hidden="true" /> {locating ? "Locating…" : "Use my location"}
+        <LocateFixed size={19} aria-hidden="true" /> <span className={styles.locateLabel}>{locating ? "Locating…" : "Use my location"}</span>
       </button>
-      <button type="submit" className={styles.searchButton}><Search size={19} aria-hidden="true" /> Explore</button>
-      <p className={styles.locationNote} role="status">{message || "Device location matches the nearest supported town."}</p>
+      <button type="submit" className={styles.searchButton}><Search size={19} aria-hidden="true" /> <span>Explore</span></button>
+      <p className={compact && !message ? "sr-only" : styles.locationNote} role="status">{message || "Device location matches the nearest supported town."}</p>
     </form>
   );
 }
