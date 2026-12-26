@@ -99,11 +99,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <h2 id="nearby-title">{destination ? `Discover near ${destination}` : "Discover across Jamaica"}</h2>
               {destination && <Link href={discoveryHref("", selectedCategory)} prefetch={false}>All Jamaica <ArrowRight size={15} /></Link>}
             </div>
+            {selectedCategory === "all" && <Suspense key={`events-${destination}`} fallback={<ListingSkeleton label="Events Near You" />}><NearbyEvents destination={destination} /></Suspense>}
             {!visibleCategories.length && <div className={styles.empty}><p>More listings are coming soon.</p><Link href="/local-driver">Find a local driver <ArrowRight size={15} /></Link></div>}
             {visibleCategories.map(category => <Suspense key={`${category.key}-${destination}`} fallback={<ListingSkeleton label={category.heading} />}>
               <DiscoverySection category={category} destination={destination} />
             </Suspense>)}
-            {selectedCategory === "all" && <Suspense key={`events-${destination}`} fallback={<ListingSkeleton label="Events Near You" />}><NearbyEvents destination={destination} /></Suspense>}
           </section>
 
           <section className={styles.section} id="experiences">
