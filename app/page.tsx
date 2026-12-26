@@ -81,9 +81,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <HomeLocation key={`${destination}-${selectedCategory}`} destination={destination} category={selectedCategory} />
           <nav className={styles.categories} aria-label="Discovery categories">
             <Link href={discoveryHref(destination)} prefetch={false} className={styles.chip} aria-current={selectedCategory === "all" ? "page" : undefined}><Compass size={20} /> All experiences</Link>
+            <Link href={eventsHref(destination)} prefetch={false} className={styles.chip}><CalendarDays size={20} /> Events Near You <ArrowRight size={14} /></Link>
             {enabledCategories.map(({ key, label, icon: Icon }) => <Link key={key} href={discoveryHref(destination, key)} prefetch={false} className={styles.chip} aria-current={selectedCategory === key ? "page" : undefined}><Icon size={20} /> {label}</Link>)}
             <Link href={browseHref("/local-driver", destination)} className={styles.chip}><UsersRound size={20} /> Local drivers <ArrowRight size={14} /></Link>
-            <Link href={eventsHref(destination)} prefetch={false} className={styles.chip}><CalendarDays size={20} /> Events Near You <ArrowRight size={14} /></Link>
           </nav>
 
           <JamaicaSlideshow>
