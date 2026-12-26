@@ -2,6 +2,7 @@ import { Star } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import FavoriteButton from "./FavoriteButton";
+import { withListingMetaKeys } from "@/lib/listings/meta-keys";
 
 export default function ListingCard({
   id,
@@ -57,8 +58,8 @@ export default function ListingCard({
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           {meta && meta.length > 0 && (
             <div className="flex items-center gap-4 text-sm text-slate-600">
-              {meta.map((item) => (
-                <span key={item.label} className="inline-flex items-center gap-1">
+              {withListingMetaKeys(meta).map(({ item, key }) => (
+                <span key={key} className="inline-flex items-center gap-1">
                   {item.icon}
                   {item.label}
                 </span>
