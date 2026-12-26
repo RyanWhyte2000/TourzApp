@@ -86,3 +86,20 @@ Authoritative data favors consistency during database outages. Checkout retries 
 ## Sequence flows
 
 See [Tourz sequence diagrams](docs/sequence-diagrams.md) for discovery, authentication, wishlists, reservation retries, provider onboarding, listing management, and booking fulfillment.
+
+## Events Near You
+
+The homepage links to `/events` after the other discovery categories. The events catalogue is separate from stays, restaurants, rentals, reservations, and provider dashboards.
+
+Apply the new `supabase/migrations/20261226214612_tourz_events.sql` migration using your normal migration workflow **before** deploying the updated frontend. The migration creates an empty `public.tourz_events` table, with published-only read access for anonymous and authenticated users. No existing listing, booking or provider records are changed, and no sample events are seeded. Public clients cannot create or edit events.
+
+Administrators can enter verified events via the Supabase dashboard or a trusted server integration. Use the following fields:
+
+- Required: title, event_type (music, festival, food, sports, culture, networking, family, other), town, venue, starts_at.
+- Optional: description, ends_at, HTTPS image_url and ticket_url, organizer, price_from, currency (JMD or USD). A null price means unknown; zero means free.
+- Store start/end timestamps with the correct timezone offset (Jamaica UTC-05:00). Use exact supported town names from `lib/discovery/location.ts` for local matching. Other towns remain discoverable with Anywhere in Jamaica.
+- New records default to draft. Set status to published only once verified; cancelled and draft records are hidden.
+
+The location selector maps browser coordinates to a supported town on-device, never sends precise coordinates to the server, and supports manual selection. Events are filtered by town rather than kilometre radius. Upcoming, Today, Tomorrow and This weekend show future starts with Jamaica-local date boundaries; Saturday/Sunday form the weekend. Ticket links open the organizer's external website; Tourz does not process event ticket sales.
+
+Run `node --import jiti/register --test tests/events.test.ts tests/home-location.test.ts` for filter tests and `supabase/tests/tourz_events.sql` against a development DB for RLS checks. The SQL checks use temporary fixtures inside a rolled-back transaction.

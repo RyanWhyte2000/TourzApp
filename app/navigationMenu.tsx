@@ -2,7 +2,7 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import Link from "next/link";
-import { BedDouble, CarFront, Home, Info, LifeBuoy, Menu, Search, Palmtree, Store, UserRound, UsersRound, UtensilsCrossed, X } from "lucide-react";
+import { BedDouble, CalendarDays, CarFront, Home, Info, LifeBuoy, Menu, Search, Palmtree, Store, UserRound, UsersRound, UtensilsCrossed, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -28,6 +28,7 @@ export default function NavigationMenuDemo({ authControl }: { authControl?: Reac
     { label: "Food", href: "/food", icon: UtensilsCrossed },
     { label: "Car rentals", href: "/transport", icon: CarFront },
   ].filter((item) => categoryFeatureFlags[item.href.slice(1) as FeatureCategory]);
+  categories.push({ label: "Events Near You", href: "/events", icon: CalendarDays });
 
   return (
     <header className="flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-white px-5 sm:px-8 lg:px-10">

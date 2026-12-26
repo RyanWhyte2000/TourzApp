@@ -1,16 +1,26 @@
 import Link from "next/link";
-import { ArrowRight, Compass, MapPin, Palmtree, UtensilsCrossed, Waves, Mountain, CarFront, Wallet, Heart } from "lucide-react";
+import { Suspense } from "react";
+import { ArrowRight, BedDouble, CalendarDays, CarFront, Compass, Home, MapPin, Palmtree, UtensilsCrossed, UsersRound } from "lucide-react";
 import PageShell from "./PageShell";
 import JamaicaSlideshow from "./JamaicaSlideshow";
+import HomeLocation from "./HomeLocation";
+import ListingCard from "./ListingCard";
+import NearbyEvents from "./events/NearbyEvents";
+import { eventsHref } from "@/lib/events/filters";
 import { categoryFeatureFlags } from "@/lib/feature-flags";
+import { getListings } from "@/lib/listings/queries";
+import { browseHref, destinations, discoveryHref, parseDestination, type Destination } from "@/lib/discovery/location";
 import styles from "./home.module.css";
 
-const experiences = [
-  { id: "beach", icon: Waves, title: "Beach & relaxation", description: "Salt in the air. Nowhere to rush. Make room for a slower kind of day.", detail: "Build a beach day around your stay. Ask your host about nearby beach access, entry fees, and the best time to go.", destination: "Negril, Jamaica", color: "ocean", image: "photo-1507525428034-b723cf961d3e" },
-  { id: "culture", icon: UtensilsCrossed, title: "Food & culture", description: "Follow your curiosity, from a local kitchen to the rhythm of the streets.", detail: "Leave time for local food and conversation. Check menus, dietary options, and opening hours before heading out.", destination: "Kingston, Jamaica", color: "gold", image: "photo-1658833608786-22c4b4a621de" },
-  { id: "adventure", icon: Mountain, title: "Adventure", description: "Take a Local Driver into the green hills and find a little sense of wonder.", detail: "Plan time outdoors with a Local Driver, then confirm access, fitness requirements, and any guide or admission costs locally.", destination: "Ocho Rios, Jamaica", color: "green", image: "photo-1469474968028-56623f02e42e" },
-  { id: "car-rental", icon: CarFront, title: "Car rental", description: "Explore Jamaica at your own pace. Find a car for your island adventure.", color: "clay", image: "photo-1549317661-bd32c8ce0db2" },
-];
+const categories = [
+  { key: "airbnb", label: "Stays", heading: "Beautiful places to stay", icon: Home, path: "/airbnb", image: "photo-1507525428034-b723cf961d3e" },
+  { key: "hotel", label: "Hotels", heading: "Hotels & resorts", icon: BedDouble, path: "/hotel", image: "photo-1571896349842-33c89424de2d" },
+  { key: "food", label: "Food & dining", heading: "Taste something local", icon: UtensilsCrossed, path: "/food", image: "photo-1658833608786-22c4b4a621de" },
+  { key: "transport", label: "Car rentals", heading: "Get around the island", icon: CarFront, path: "/transport", image: "photo-1549317661-bd32c8ce0db2" },
+] as const;
+const enabledCategories = categories.filter(category => categoryFeatureFlags[category.key]);
+type Category = (typeof categories)[number];
+
 const faqs = [
   ["Can I arrange pickup from my hotel?", "Browse transport options and enter your pickup and drop-off locations. Confirm the exact meeting point, pickup time, luggage space, and any additional charges with the provider. Hotel pickup is not automatically included."],
   ["Which currency are prices shown in?", "Booking prices and trip-planner estimates are shown in US dollars (USD). Review the service fee and total at checkout. Payment is arranged with the provider, so confirm the accepted currency and payment method before you travel."],
@@ -19,57 +29,109 @@ const faqs = [
   ["What is included, and can I cancel?", "Read the listing highlights and price details, then confirm inclusions, timings, and cancellation terms with the provider before reserving. Transport, meals, guides, and attraction entry should only be assumed included when explicitly confirmed."],
 ];
 
-export default function HomePage() {
-  const browseLinks = [
-    { key: "airbnb", label: "Find a stay", href: "/airbnb" },
-    { key: "local-driver", label: "Find a local driver", href: "/local-driver" },
-    { key: "food", label: "Explore food", href: "/food" },
-    { key: "transport", label: "Rent a car", href: "/transport" },
-  ] as const;
+async function DiscoverySection({ category, destination }: { category: Category; destination: Destination | "" }) {
+  const result = await getListings({
+    category: category.key,
+    search: { ...(destination ? { where: `${destination}, Jamaica` } : {}), pageSize: "6", sort: "rating" },
+  }).catch(error => {
+    console.error("Home discovery could not load", category.key, error);
+    return null;
+  });
   return (
-    <PageShell showSearch={false}>
+    <section className={styles.listingSection} aria-labelledby={`heading-${category.key}`}>
+      <div className={styles.sectionHeading}>
+        <div><h3 id={`heading-${category.key}`}>{category.heading}</h3>{result && <p>{result.totalCount} {result.totalCount === 1 ? "listing" : "listings"}{destination ? ` in ${destination}` : " across Jamaica"}</p>}</div>
+        <Link className={styles.seeAll} href={browseHref(category.path, destination)}>View all <ArrowRight size={16} /></Link>
+      </div>
+      {!result ? <div className={styles.empty}><p>We couldn’t load these listings right now. Please try again.</p></div>
+        : result.items.length ? <div className={styles.listingGrid}>
+          {result.items.slice(0, 4).map(item => <ListingCard key={item.id} {...item} category={category.key} href={`${category.path}/${item.id}`} />)}
+        </div> : <div className={styles.empty}>
+          <p>No published {category.label.toLowerCase()} listings match this destination.</p>
+          {destination && <Link href={discoveryHref("", category.key)}>Explore all Jamaica <ArrowRight size={15} /></Link>}
+        </div>}
+    </section>
+  );
+}
+
+function ListingSkeleton({ label }: { label: string }) {
+  return <section className={styles.listingSection} aria-busy="true" aria-label={`Loading ${label}`}>
+    <div className={styles.sectionHeading}><h3>{label}</h3></div>
+    <div className={styles.listingGrid}>{Array.from({ length: 4 }, (_, index) => <div className={styles.skeleton} key={index} />)}</div>
+  </section>;
+}
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const search = await searchParams;
+  const destination = parseDestination(search.where);
+  const rawCategory = Array.isArray(search.category) ? search.category[0] : search.category;
+  const selectedCategory = enabledCategories.find(category => category.key === rawCategory)?.key ?? "all";
+  const visibleCategories = enabledCategories.filter(category => selectedCategory === "all" || category.key === selectedCategory);
+  return (
+    <PageShell showSearch={false} variant="discovery">
       <div className={styles.home}>
-        <JamaicaSlideshow>
-          <div className={styles.heroContent}>
-            <p className={styles.eyebrow}><span className={styles.flag} aria-hidden="true" /> A little more local. A lot more Jamaica.</p>
-            <h1 id="welcome-title">Experience Jamaica<br />beyond the <em>resort.</em></h1>
-            <p className={styles.heroDescription}>Come feel the island. Discover places to stay, local flavours, and new adventures. Build a Jamaican trip that feels like you.</p>
-            <div className={styles.actions}>
-              <a href="#experiences" className={styles.primary}>Explore experiences <ArrowRight size={17} /></a>
-              <a href="#find-your-place" className={styles.secondary}><MapPin size={17} /> Find your corner of Jamaica</a>
+        <div className={styles.discover}>
+          <div className={styles.intro}>
+            <div><p className={styles.place}><MapPin size={15} aria-hidden="true" /> {destination ? `${destination}, Jamaica` : "Jamaica"}</p>
+              <h1 id="welcome-title">Find your kind of Jamaica.</h1>
+              <p className={styles.introCopy}>Discover places to stay, local flavours and ways to explore.</p>
             </div>
+            <Link href="/plan" className={styles.planLink}><Compass size={20} aria-hidden="true" /> Plan a trip <ArrowRight size={16} /></Link>
           </div>
+          <HomeLocation key={`${destination}-${selectedCategory}`} destination={destination} category={selectedCategory} />
+          <nav className={styles.categories} aria-label="Discovery categories">
+            <Link href={discoveryHref(destination)} prefetch={false} className={styles.chip} aria-current={selectedCategory === "all" ? "page" : undefined}><Compass size={20} /> All experiences</Link>
+            <Link href={eventsHref(destination)} prefetch={false} className={styles.chip}><CalendarDays size={20} /> Events Near You <ArrowRight size={14} /></Link>
+            {enabledCategories.map(({ key, label, icon: Icon }) => <Link key={key} href={discoveryHref(destination, key)} prefetch={false} className={styles.chip} aria-current={selectedCategory === key ? "page" : undefined}><Icon size={20} /> {label}</Link>)}
+            <Link href={browseHref("/local-driver", destination)} className={styles.chip}><UsersRound size={20} /> Local drivers <ArrowRight size={14} /></Link>
+          </nav>
+
+          <JamaicaSlideshow>
+            <div className={styles.heroContent}>
+              <h2>Go a little more local.</h2>
+              <p className={styles.heroDescription}>From turquoise waters to hidden corners, make the island yours.</p>
+              <a href="#nearby" className={styles.primary}>Explore Jamaica <ArrowRight size={17} /></a>
+            </div>
           </JamaicaSlideshow>
 
-        <div className={styles.welcomeStrip}>
-          <span><Palmtree /> Island stays & local flavours</span><span><Wallet /> Plan your budget in USD</span><span><Heart /> Make it your kind of trip</span>
+          <section id="nearby" className={styles.nearby} aria-labelledby="nearby-title">
+            <div className={styles.nearbyHeading}>
+              <h2 id="nearby-title">{destination ? `Discover near ${destination}` : "Discover across Jamaica"}</h2>
+              {destination && <Link href={discoveryHref("", selectedCategory)} prefetch={false}>All Jamaica <ArrowRight size={15} /></Link>}
+            </div>
+            {!visibleCategories.length && <div className={styles.empty}><p>More listings are coming soon.</p><Link href="/local-driver">Find a local driver <ArrowRight size={15} /></Link></div>}
+            {visibleCategories.map(category => <Suspense key={`${category.key}-${destination}`} fallback={<ListingSkeleton label={category.heading} />}>
+              <DiscoverySection category={category} destination={destination} />
+            </Suspense>)}
+            {selectedCategory === "all" && <Suspense key={`events-${destination}`} fallback={<ListingSkeleton label="Events Near You" />}><NearbyEvents destination={destination} /></Suspense>}
+          </section>
+
+          <section className={styles.section} id="experiences">
+            <div className={styles.sectionHeading}><h2>Explore by category</h2></div>
+            <div className={styles.experienceGrid}>
+              {enabledCategories.map(({ key, label, icon: Icon, path, image }) => <Link key={key} href={browseHref(path, destination)} className={styles.experienceCard}
+                style={{ backgroundImage: `linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/${image}?auto=format&fit=crop&w=800&q=80)` }}>
+                <span className={styles.categoryIcon}><Icon size={21} /></span><span>{label} <ArrowRight size={20} /></span>
+              </Link>)}
+              <Link href={browseHref("/local-driver", destination)} className={styles.experienceCard} style={{ backgroundImage: "linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80)" }}><span className={styles.categoryIcon}><UsersRound size={21} /></span><span>Local drivers <ArrowRight size={20} /></span></Link>
+              <Link href={eventsHref(destination)} prefetch={false} className={styles.experienceCard} style={{ background: "linear-gradient(145deg,#266d52,#123d30)" }}><span className={styles.categoryIcon}><CalendarDays size={21} /></span><span>Events Near You <ArrowRight size={20} /></span></Link>
+            </div>
+          </section>
+
+          <section id="find-your-place" className={styles.planBanner}>
+            <div><p className={styles.kicker}>Your itinerary, your way</p><h2>Make room for adventure.</h2><p>Build a free itinerary with daily ideas, a budget in USD and a plan you can share.</p></div>
+            <form action="/plan" className={styles.destinationForm}>
+              <label htmlFor="destination">Where are you staying?</label>
+              <select id="destination" name="destination" defaultValue={`${destination || "Montego Bay"}, Jamaica`}>
+                {destinations.map(town => <option key={town.name} value={`${town.name}, Jamaica`}>{town.name}</option>)}
+              </select>
+              <button className={styles.primary} type="submit">Plan my trip <ArrowRight size={17} /></button>
+            </form>
+          </section>
+
+          <section className={styles.faqSection}><div><h2>Good to know before you go</h2><Link href="/help" className={styles.helpLink}>Visit the help centre <ArrowRight size={16} /></Link></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
         </div>
-
-        <section id="experiences" className={styles.section}>
-          <div className={styles.sectionHeading}><div><p className={styles.kicker}>One island. So many ways to feel it.</p><h2>What brings you to Jamaica?</h2></div><p>Start with a feeling.<br />We’ll help you make a plan.</p></div>
-          <div className={styles.experienceGrid}>
-            {experiences.map(({ id, icon: Icon, title, description, color, image }, index) => {
-              const action = id === "beach"
-                ? { label: "Browse stays", href: "/airbnb" }
-                : id === "culture"
-                  ? { label: "Explore local food", href: "/food" }
-                  : id === "adventure"
-                    ? { label: "Find a Local Driver", href: "/local-driver" }
-                    : { label: "Browse car rentals", href: "/transport" };
-              return <Link href={action.href} className={`${styles.experienceCard} ${styles[color]}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(12, 43, 35, .18), rgba(12, 43, 35, .84)), url(https://images.unsplash.com/${image}?auto=format&fit=crop&w=900&q=80)` }} key={id}><div className={styles.cardTop}><Icon size={34} strokeWidth={1.3} /><span>0{index + 1}</span></div><h3>{title}</h3><p>{description}</p><span className={styles.cardAction}>{action.label} <ArrowRight size={18} /></span></Link>;
-            })}
-          </div>
-        </section>
-
-        <section id="find-your-place" className={`${styles.section} ${styles.findSection}`}>
-          <div><p className={styles.kicker}>From first idea to island time</p><h2>Your Jamaica starts here.</h2><p className={styles.bodyCopy}>Find a place to call home, something good to eat, and a way to get there.</p></div>
-          <div><form action="/plan" className={styles.destinationForm}><label htmlFor="destination">Where are you staying?</label><div><select id="destination" name="destination" defaultValue="Montego Bay, Jamaica">{["Montego Bay", "Negril", "Ocho Rios", "Kingston", "Port Antonio"].map(place => <option key={place} value={`${place}, Jamaica`}>{place}</option>)}</select><button type="submit">Plan nearby <ArrowRight size={17} /></button></div><p>Start a free itinerary with a budget you can adjust.</p></form><div className={styles.browseLinks}>{browseLinks.filter(link => link.key === "local-driver" || categoryFeatureFlags[link.key]).map(link => <Link key={link.key} href={link.href}>{link.label} <ArrowRight size={14} /></Link>)}</div></div>
-        </section>
-
-        <section className={styles.planBanner}><Compass size={48} strokeWidth={1.2} /><div><p className={styles.kicker}>Your pace. Your people. Your plan.</p><h2>A little planning. A lot of Jamaica.</h2><p>Daily ideas, a simple group budget, and an itinerary to share.</p></div><Link href="/plan" className={styles.primary}>Plan my trip for free <ArrowRight size={17} /></Link></section>
-
-        <section className={`${styles.section} ${styles.faqSection}`}><div><p className={styles.kicker}>Feel ready before you arrive</p><h2>First time here?<br />You’re in the right place.</h2><p className={styles.bodyCopy}>A few details make all the difference.</p><Link href="/help" className={styles.helpLink}>Visit the help centre <ArrowRight size={16} /></Link></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
-        <footer className={styles.footer}><Link href="/" className={styles.footerBrand}><Palmtree size={22} /> Tourz <span>Made for your Jamaica.</span></Link><div><Link href="/about">Our story</Link><Link href="/become-a-host">Become a host</Link><Link href="/help">Get in touch</Link></div><span>Jamaica, with a little more heart.</span></footer>
+        <footer className={styles.footer}><Link href="/" className={styles.footerBrand}><Palmtree size={23} /> Tourz</Link><div><Link href="/about">Our story</Link><Link href="/become-a-host">Become a host</Link><Link href="/help">Get in touch</Link></div><span>Made for your Jamaica.</span></footer>
       </div>
     </PageShell>
   );
