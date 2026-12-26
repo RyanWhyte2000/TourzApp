@@ -39,7 +39,7 @@ export default function JamaicaSlideshow({ children }: { children: ReactNode }) 
   }
 
   return (
-    <section className={styles.hero} aria-labelledby="welcome-title" aria-roledescription="carousel"
+    <section className={styles.hero} aria-label="Scenes from Jamaica" aria-roledescription="carousel"
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       {slides.map((item, index) => <div key={item.image} role="img" aria-label={item.description} aria-hidden={index !== active}
