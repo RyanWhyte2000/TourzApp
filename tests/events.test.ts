@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eventDateRange, eventsHref, parseEventFilters, parseEventPage, safeHttpsUrl } from "../lib/events/filters";
+import { eventDateRange, eventsHref, homeEventsHref, parseEventFilters, parseEventPage, safeHttpsUrl } from "../lib/events/filters";
 
 test("date filters use Jamaican midnight, not UTC midnight", () => {
   const now = new Date("2026-12-26T02:00:00Z"); // Friday 9 PM in Jamaica
@@ -35,4 +35,10 @@ test("flyer and ticket URLs must use HTTPS without embedded credentials", () => 
   assert.equal(safeHttpsUrl("https://user:pw@example.com"), null);
   assert.equal(safeHttpsUrl("http://example.com"), null);
   assert.equal(safeHttpsUrl("https://example.com/event"), "https://example.com/event");
+});
+
+test("homepage event date filters preserve location and discovery anchor", () => {
+  assert.equal(homeEventsHref("Kingston", "today"), "/?where=Kingston&date=today#nearby");
+  assert.equal(homeEventsHref("Kingston"), "/?where=Kingston#nearby");
+  assert.equal(homeEventsHref("", "weekend"), "/?date=weekend#nearby");
 });

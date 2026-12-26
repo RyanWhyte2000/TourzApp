@@ -85,3 +85,156 @@
 @media(max-width:760px) { .discover { padding-top: 25px; } .intro { margin-bottom: 20px; } .planLink { display: none; } .locationForm { grid-template-columns: 1fr 1fr; gap: 8px; } .locationField { grid-column: 1/-1; } .categories { margin-top: 12px; padding-bottom: 12px; } .chip { padding: 11px 14px; font-size: 13px; } .hero { min-height: 300px; padding: 25px 6% 105px; border-radius: 19px; } .hero::before { background: linear-gradient(90deg,#09291fe8,#09291f58); } .heroDescription { font-size: 14px; } .slideshowFooter { left: 6%; right: 6%; bottom: 11px; flex-direction: column; align-items: start; gap: 7px; } .slideCaption { display: flex; flex-wrap: wrap; text-align: left; gap: 4px 9px; font-size: 10px; } .slideControls button { width: 40px; height: 40px; } .nearby { padding-top: 28px; } .listingGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; } .listingGrid > article > div:last-child { padding: 10px; } .listingGrid > article h2 { font-size: 14px; } .listingGrid > article > div:last-child > div { gap: 8px; } .listingGrid > article > div:last-child > div > div:first-child { flex-wrap: wrap; gap: 5px; } .experienceGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .experienceCard { min-height: 135px; } .planBanner,.faqSection { grid-template-columns: 1fr; gap: 22px; } .planBanner { padding: 24px; } .faqSection { padding: 38px 0; } .footer { flex-direction: column; align-items: start; } }
 @media(max-width:380px) { .listingGrid { grid-template-columns: 1fr; } .slideControls button { width: 34px; height: 34px; } .locateButton,.searchButton { padding: 0 9px; font-size: 12px; } .seeAll { font-size: 12px; } }
 @media(prefers-reduced-motion:reduce) { .heroPhoto,.experienceCard,.chip { transition: none; } .experienceCard:hover { transform: none; } }
+
+/* Tourz discovery homepage. Keep destination/event routes on the shared base
+   styles; this presentation layer is scoped to the homepage except event rows. */
+.discoveryHome {
+  --ink: #172b24;
+  --muted: #5d6c64;
+  --green: #17634c;
+  --line: #e3ebe5;
+  --discovery-pad: clamp(20px, 4.5vw, 64px);
+  font-family: 'Inter', 'Avenir Next', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+}
+.discoveryHome .discover { max-width: 1480px; padding: 32px var(--discovery-pad) 0; }
+.discoveryIntro { display: grid; grid-template-columns: minmax(0,1fr) minmax(390px, .95fr); gap: 32px; align-items: center; margin-bottom: 22px; }
+.discoveryIntro .place { margin-bottom: 7px; font-size: 13px; }
+.discoveryIntro h1 { font-size: clamp(30px, 3.25vw, 48px); line-height: 1.08; font-weight: 740; letter-spacing: -.048em; text-wrap: balance; }
+.discoveryIntro .introCopy { max-width: 52ch; margin-top: 8px; font-size: 14px; }
+.discoveryIntro .locationForm { width: 100%; grid-template-columns: minmax(0,1fr) auto auto; gap: 4px; padding: 7px; border: 1px solid #dce6df; border-radius: 22px; box-shadow: 0 5px 21px #153b2510; }
+.discoveryIntro .locationField { border: 0; padding: 6px 9px; gap: 9px; }
+.discoveryIntro .locationField label { text-transform: none; font-size: 12px; }
+.discoveryIntro .locationField select { font-size: 14px; padding-top: 2px; font-weight: 650; }
+.discoveryIntro .locateButton, .discoveryIntro .searchButton { min-height: 48px; border-radius: 15px; font-size: 13px; padding: 0 12px; gap: 6px; }
+.discoveryIntro .locateButton { border: 0; }
+.discoveryIntro .locationNote { padding: 0 9px 2px; font-size: 11px; line-height: 1.35; }
+
+/* The rail remains at the viewport top while people browse the results. It
+   scrolls independently when the category labels exceed the viewport. */
+.discoveryHome .categories { position: sticky; top: 0; z-index: 30; background: #fff; margin: 0 calc(-1 * var(--discovery-pad)) 22px; padding: 0 var(--discovery-pad); border-bottom: 1px solid var(--line); box-shadow: 0 5px 10px -9px #1c3f32; gap: 12px; scrollbar-width: thin; scroll-padding-inline: var(--discovery-pad); overscroll-behavior-x: contain; }
+.discoveryHome .chip { position: relative; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 19px 13px; min-height: 76px; min-width: 95px; border: 0; border-radius: 0; font-size: 12px; font-weight: 650; color: #5d6b64; background: transparent; }
+.discoveryHome .chip svg { stroke-width: 1.75; flex-shrink: 0; }
+.discoveryHome .chip:hover { color: var(--green); background: #f5f9f6; }
+.discoveryHome .chip[aria-current="page"] { border: 0; background: transparent; color: var(--green); }
+.discoveryHome .chip[aria-current="page"]::after { content: ""; position: absolute; bottom: 0; width: calc(100% - 22px); height: 3px; border-radius: 3px 3px 0 0; background: var(--green); }
+.discoveryHome .eventChip { color: var(--green); background: #eef7f1; border-radius: 12px 12px 0 0; }
+.discoveryHome .eventChip:hover { background: #dfeee2; }
+.discoveryHome .chip:focus-visible, .eventDateNav a:focus-visible { outline-offset: -3px; }
+
+.discoveryHome .hero { min-height: 232px; padding: 25px 5% 66px; border-radius: 23px; background: #173f33; }
+.discoveryHome .hero::before { background: linear-gradient(90deg, #102d24f0 0%, #102d24b5 40%, #102d2433 78%, #102d241a 100%); }
+.discoveryHome .heroContent { max-width: 720px; }
+.discoveryHome .hero h2 { font-size: clamp(30px, 3.3vw, 44px); line-height: 1.05; font-weight: 730; letter-spacing: -.045em; text-wrap: balance; }
+.discoveryHome .heroDescription { margin: 11px 0 17px; font-size: 15px; max-width: 50ch; }
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.discoveryHome .hero .primary { background: #fff; border-radius: 999px; min-height: 44px; padding: 9px 15px; }
+.discoveryHome .hero .primary:hover { background: #ecf5ec; }
+.heroSecondary { display: inline-flex; align-items: center; color: white; gap: 7px; padding: 9px 6px; font-size: 13px; font-weight: 650; }
+.heroSecondary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.discoveryHome .slideshowFooter { bottom: 12px; }
+.discoveryHome .slideControls { background: #0c3026e8; }
+.discoveryHome .slideCaption { background: #0c3026e8; }
+
+.discoveryHome .nearby { padding-top: 28px; scroll-margin-top: 96px; }
+.discoveryHome .nearbyHeading { padding-bottom: 5px; }
+.discoveryHome .nearbyHeading h2 { font-size: clamp(20px, 2vw, 25px); }
+.discoveryHome .listingSection { margin-top: 32px; }
+.discoveryHome .sectionHeading { margin-bottom: 15px; }
+.discoveryHome .sectionHeading h3, .discoveryHome .section h2 { font-size: clamp(22px, 2.1vw, 28px); font-weight: 740; letter-spacing: -.035em; }
+.discoveryHome .sectionHeading p { font-size: 14px; line-height: 1.4; }
+.discoveryHome .seeAll { border-radius: 999px; border: 1px solid #d9e4dc; padding: 9px 12px; font-size: 13px; min-height: 40px; }
+.discoveryHome .seeAll:hover { background: #eef6ef; }
+.discoveryHome .eventsSection { margin-top: 14px; padding: 22px; border-radius: 22px; border: 1px solid #e0ebe2; background: #f5f9f5; }
+.discoveryHome .eventsSection .sectionHeading h3 { font-size: clamp(25px, 2.6vw, 35px); }
+.eventLocation { display: flex; align-items: center; gap: 6px; }
+.eventLocation svg { color: var(--green); flex-shrink: 0; }
+.eventDateNav { display: flex; align-items: center; overflow-x: auto; gap: 8px; padding: 3px 1px 10px; margin-bottom: 10px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.eventDateNav a { border: 1px solid #dce5dd; background: #fff; color: #264137; border-radius: 999px; padding: 9px 15px; white-space: nowrap; font-size: 13px; line-height: 1.4; font-weight: 650; flex-shrink: 0; }
+.eventDateNav a:hover { border-color: var(--green); }
+.eventDateNav a[aria-current="true"] { color: #fff; background: var(--green); border-color: var(--green); }
+.eventEmpty { display: flex; align-items: center; gap: 16px; min-height: 108px; padding: 18px; background: #fff; border: 1px solid #e1eae1; border-radius: 16px; color: var(--green); }
+.emptyEventIcon { width: 52px; height: 52px; border-radius: 14px; background: #e7f2e9; display: grid; place-items: center; flex-shrink: 0; }
+.eventEmpty strong { display: block; font-size: 16px; font-weight: 720; color: var(--ink); }
+.eventEmpty p { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
+.emptyEventAction { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.emptyEventAction:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Keep the original ListingCard component (favorites, prices, links, metadata)
+   and adjust only its presentation on the discovery page. */
+.discoveryHome .listingGrid { gap: 20px; }
+.discoveryHome .listingGrid > article { border: 0; background: transparent; min-width: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.discoveryHome .listingGrid > article > div:first-child { border-radius: 16px; aspect-ratio: 1.28; background: #eef2ee; }
+.discoveryHome .listingGrid > article > div:last-child { padding: 10px 2px 0; }
+.discoveryHome .listingGrid > article > div:last-child > div { margin-top: 9px; gap: 7px; }
+.discoveryHome .listingGrid > article > div:last-child > div > div:first-child { flex-wrap: wrap; gap: 7px; }
+.discoveryHome .listingGrid > article h2 { font-size: 15px; font-weight: 720; }
+.discoveryHome .listingGrid > article p { margin-top: 4px; font-size: 13px; }
+.discoveryHome .experienceGrid { gap: 16px; }
+.discoveryHome .experienceCard { min-height: 175px; border-radius: 17px; padding: 17px; }
+.discoveryHome .experienceCard > span:last-child { font-size: 15px; }
+.discoveryHome .categoryIcon { border-radius: 50%; }
+.discoveryHome .empty { background: #fbfcfb; padding: 18px 20px; border-radius: 14px; }
+.discoveryHome .section { padding: 36px 0; }
+
+@media (max-width: 1050px) {
+  .discoveryIntro { grid-template-columns: minmax(0,1fr) minmax(350px,1fr); gap: 16px; }
+  .discoveryIntro .locateButton { padding: 0 9px; }
+  .discoveryHome .chip { min-width: 88px; padding-inline: 14px; }
+  .discoveryHome .categories { gap: 5px; }
+}
+@media (max-width: 800px) {
+  .discoveryHome { --discovery-pad: 20px; }
+  .discoveryHome .discover { padding-top: 20px; }
+  .discoveryIntro { grid-template-columns: 1fr; gap: 14px; margin-bottom: 12px; }
+  .discoveryIntro h1 { font-size: clamp(29px, 5.8vw, 39px); }
+  .discoveryIntro .introCopy { font-size: 13px; }
+  .discoveryIntro .locationForm { max-width: none; }
+  .discoveryHome .categories { margin-bottom: 15px; gap: 5px; }
+  .discoveryHome .chip { min-height: 66px; min-width: 76px; font-size: 11px; padding: 10px 12px; }
+  .discoveryHome .chip svg { width: 22px; height: 22px; }
+  .discoveryHome .hero { min-height: 245px; padding: 25px 5% 88px; border-radius: 19px; }
+  .discoveryHome .hero h2 { max-width: 390px; font-size: 34px; }
+  .discoveryHome .heroDescription { font-size: 13px; margin: 8px 0 12px; }
+  .discoveryHome .nearby { padding-top: 21px; scroll-margin-top: 84px; }
+  .discoveryHome .eventsSection { padding: 17px; border-radius: 19px; }
+  .discoveryHome .listingSection { margin-top: 25px; }
+  .discoveryHome .eventsSection { margin-top: 10px; }
+  .discoveryHome .listingGrid { gap: 14px; }
+  .discoveryHome .experienceCard { min-height: 142px; }
+}
+@media (max-width: 520px) {
+  .discoveryHome { --discovery-pad: 16px; }
+  .discoveryIntro .locationForm { grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 18px; }
+  .discoveryIntro .locationField { grid-column: 1/-1; padding: 5px 9px; }
+  .discoveryIntro .locationNote { font-size: 11px; }
+  .discoveryIntro .locateButton, .discoveryIntro .searchButton { min-height: 42px; border-radius: 12px; }
+  .discoveryHome .hero { min-height: 210px; padding: 17px 16px 80px; }
+  .discoveryHome .hero h2 { font-size: 27px; max-width: 20ch; }
+  .discoveryHome .heroDescription { max-width: 36ch; margin: 6px 0 9px; }
+  .discoveryHome .hero .primary { min-height: 36px; padding: 8px 13px; font-size: 12px; }
+  .heroSecondary { font-size: 12px; padding: 6px 0; }
+  .heroActions { gap: 11px; }
+  .discoveryHome .slideshowFooter { left: 16px; right: 16px; bottom: 9px; gap: 4px; }
+  .discoveryHome .slideCaption { font-size: 10px; padding: 4px 7px; }
+  .discoveryHome .slideControls button { width: 32px; height: 32px; }
+  .discoveryHome .eventsSection { padding: 13px; }
+  .discoveryHome .eventsSection .sectionHeading h3 { font-size: 23px; }
+  .discoveryHome .sectionHeading p { font-size: 12px; }
+  .discoveryHome .seeAll { padding: 8px 9px; min-height: 36px; font-size: 12px; gap: 4px; }
+  .eventDateNav { gap: 6px; padding-bottom: 8px; }
+  .eventDateNav a { padding: 8px 12px; font-size: 12px; }
+  .eventEmpty { flex-wrap: wrap; gap: 10px; padding: 13px; }
+  .eventEmpty > div:nth-child(2) { flex: 1; min-width: 130px; }
+  .emptyEventIcon { width: 42px; height: 42px; }
+  .eventEmpty strong { font-size: 14px; }
+  .eventEmpty p { font-size: 12px; }
+  .emptyEventAction { margin-left: 52px; white-space: normal; }
+  .discoveryHome .listingGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+  .discoveryHome .listingGrid > article > div:first-child { border-radius: 11px; }
+  .discoveryHome .listingGrid > article h2 { font-size: 14px; }
+  .discoveryHome .listingGrid > article p { font-size: 12px; }
+  .discoveryHome .experienceGrid { gap: 10px; }
+  .discoveryHome .experienceCard { padding: 13px; min-height: 130px; }
+}
+@media (max-width: 340px) { .discoveryHome .listingGrid { grid-template-columns: 1fr; } .discoveryHome .hero h2 { font-size: 26px; } }
