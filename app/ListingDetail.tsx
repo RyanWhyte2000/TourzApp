@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import type { ListingCategory, ListingItem } from "./ListingLayout";
 import FavoriteButton from "./FavoriteButton";
+import { withListingMetaKeys } from "@/lib/listings/meta-keys";
 
 const categoryNames: Record<ListingCategory, string> = {
   airbnb: "Stay",
@@ -82,8 +83,8 @@ export default function ListingDetail({
 
             {item.meta && item.meta.length > 0 && (
               <div className="grid gap-3 border-b border-slate-100 py-6 sm:grid-cols-2">
-                {item.meta.map((meta) => (
-                  <div key={meta.label} className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+                {withListingMetaKeys(item.meta).map(({ item: meta, key }) => (
+                  <div key={key} className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
                     {meta.icon}
                     {meta.label}
                   </div>
