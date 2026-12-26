@@ -19,8 +19,8 @@ export default async function NearbyEvents({ destination, date = "upcoming" }: {
     <nav className={styles.eventDateNav} aria-label="Homepage event dates">
       {eventDates.map(option => <Link key={option.value} href={homeEventsHref(destination, option.value)} aria-current={date === option.value ? "true" : undefined} prefetch={false}>{option.label}</Link>)}
     </nav>
-    {!result ? <div className={styles.eventEmpty}><CalendarDays size={28} aria-hidden="true" /><div><strong>Events are temporarily unavailable</strong><p>Please check back later.</p></div></div>
-      : result.items.length ? <div className={eventStyles.grid}>{result.items.map(event => <EventCard key={event.id} event={event} />)}</div>
+    {!result ? <div className={styles.eventEmpty}><div className={styles.emptyEventIcon}><CalendarDays size={28} aria-hidden="true" /></div><div><strong>Events are temporarily unavailable</strong><p>Please check back later.</p></div></div>
+      : result.items.length ? <div className={`${eventStyles.grid} ${styles.homeEventGrid}`}>{result.items.map(event => <EventCard key={event.id} event={event} variant="marketplace" />)}</div>
       : <div className={styles.eventEmpty}>
         <div className={styles.emptyEventIcon}><CalendarDays size={27} aria-hidden="true" /></div>
         <div><strong>No upcoming events {date === "upcoming" ? `in ${area} yet` : "for these dates"}</strong><p>Try another date or explore more of Jamaica.</p></div>
