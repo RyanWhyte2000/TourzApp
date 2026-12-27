@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { demoPreviewEnabled, getDemoEvents } from "./demo";
 import type { Destination } from "@/lib/discovery/location";
 import { eventDateRange, type EventFilters, type EventType } from "./filters";
 
@@ -19,6 +20,7 @@ export type TourzEvent = {
 };
 
 export async function getEvents(destination: Destination | "", filters: EventFilters, page = 1, pageSize = 12) {
+  if (demoPreviewEnabled()) return getDemoEvents(destination, filters, page, pageSize);
   const supabase = createServerSupabaseClient();
   const { start, end } = eventDateRange(filters.date);
   const offset = (page - 1) * pageSize;

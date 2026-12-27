@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BedDouble, CalendarDays, CarFront, Compass, Home, MapPin, Palmtree, UtensilsCrossed, UsersRound } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, CarFront, Compass, Home, Palmtree, UtensilsCrossed, UsersRound } from "lucide-react";
 import PageShell from "./PageShell";
-import JamaicaSlideshow from "./JamaicaSlideshow";
 import HomeLocation from "./HomeLocation";
 import ListingCard from "./ListingCard";
 import NearbyEvents from "./events/NearbyEvents";
@@ -13,10 +12,10 @@ import { browseHref, discoveryHref, parseDestination, type Destination } from "@
 import styles from "./home.module.css";
 
 const categories = [
-  { key: "airbnb", label: "Stays", heading: "Beautiful places to stay", icon: Home, path: "/airbnb", image: "photo-1507525428034-b723cf961d3e" },
-  { key: "hotel", label: "Hotels", heading: "Hotels & resorts", icon: BedDouble, path: "/hotel", image: "photo-1571896349842-33c89424de2d" },
-  { key: "food", label: "Food & dining", heading: "Taste something local", icon: UtensilsCrossed, path: "/food", image: "photo-1658833608786-22c4b4a621de" },
-  { key: "transport", label: "Car rentals", heading: "Get around the island", icon: CarFront, path: "/transport", image: "photo-1549317661-bd32c8ce0db2" },
+  { key: "airbnb", label: "Stays", heading: "Beautiful places to stay", icon: Home, path: "/airbnb" },
+  { key: "hotel", label: "Hotels", heading: "Hotels & resorts", icon: BedDouble, path: "/hotel" },
+  { key: "food", label: "Food & dining", heading: "Taste something local", icon: UtensilsCrossed, path: "/food" },
+  { key: "transport", label: "Car rentals", heading: "Get around the island", icon: CarFront, path: "/transport" },
 ] as const;
 const enabledCategories = categories.filter(category => categoryFeatureFlags[category.key]);
 type Category = (typeof categories)[number];
@@ -74,11 +73,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className={`${styles.home} ${styles.discoveryHome}`}>
         <div className={styles.discover}>
           <div className={styles.discoveryIntro}>
-            <div><p className={styles.place}><MapPin size={15} aria-hidden="true" /> {destination ? `${destination}, Jamaica` : "Jamaica"}</p>
-              <h1 id="welcome-title">Find your kind of Jamaica.</h1>
-              <p className={styles.introCopy}>Find events, island stays, local food and ways to get around.</p>
+            <div>
+              <h1 id="welcome-title">Discover something new.</h1>
+              <p className={styles.introCopy}>Events, stays and local experiences across Jamaica.</p>
             </div>
-            <HomeLocation key={`${destination}-${selectedCategory}-${eventDate}`} destination={destination} category={selectedCategory} homeEventDate={eventDate} />
+            <HomeLocation key={`${destination}-${selectedCategory}-${eventDate}`} destination={destination} category={selectedCategory} homeEventDate={eventDate} compact />
           </div>
           <nav className={styles.categories} aria-label="Discovery categories">
             <Link href={discoveryHref(destination)} prefetch={false} className={styles.chip} aria-current={selectedCategory === "all" ? "page" : undefined}><Compass size={24} aria-hidden="true" /> <span>All experiences</span></Link>
@@ -87,17 +86,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Link href={browseHref("/local-driver", destination)} className={styles.chip}><UsersRound size={24} aria-hidden="true" /> <span>Local drivers</span></Link>
           </nav>
 
-          <JamaicaSlideshow>
-            <div className={styles.heroContent}>
-              <h2>Experience the island, your way.</h2>
-              <p className={styles.heroDescription}>Discover what’s happening today and explore the island.</p>
-              <div className={styles.heroActions}><a href="#nearby" className={styles.primary}>Explore Jamaica <ArrowRight size={17} /></a></div>
-            </div>
-          </JamaicaSlideshow>
-
           <section id="nearby" className={styles.nearby} aria-labelledby="nearby-title">
             <div className={styles.nearbyHeading}>
-              <h2 id="nearby-title">{destination ? `Discover near ${destination}` : "Discover across Jamaica"}</h2>
+              <h2 id="nearby-title" className="sr-only">{destination ? `Discover near ${destination}` : "Discover across Jamaica"}</h2>
               {destination && <Link href={selectedCategory === "all" ? homeEventsHref("", eventDate) : discoveryHref("", selectedCategory)} prefetch={false}>All Jamaica <ArrowRight size={15} /></Link>}
             </div>
             {selectedCategory === "all" && <Suspense key={`events-${destination}-${eventDate}`} fallback={<ListingSkeleton label="Events Near You" />}><NearbyEvents destination={destination} date={eventDate} /></Suspense>}
@@ -105,18 +96,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             {visibleCategories.map(category => <Suspense key={`${category.key}-${destination}`} fallback={<ListingSkeleton label={category.heading} />}>
               <DiscoverySection category={category} destination={destination} />
             </Suspense>)}
-          </section>
-
-          <section className={styles.section} id="experiences">
-            <div className={styles.sectionHeading}><h2>Explore by category</h2></div>
-            <div className={styles.experienceGrid}>
-              <Link href={eventsHref(destination)} prefetch={false} className={styles.experienceCard} style={{ background: "linear-gradient(145deg,#266d52,#123d30)" }}><span className={styles.categoryIcon}><CalendarDays size={21} /></span><span>Events Near You <ArrowRight size={20} /></span></Link>
-              {enabledCategories.map(({ key, label, icon: Icon, path, image }) => <Link key={key} href={browseHref(path, destination)} className={styles.experienceCard}
-                style={{ backgroundImage: `linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/${image}?auto=format&fit=crop&w=800&q=80)` }}>
-                <span className={styles.categoryIcon}><Icon size={21} /></span><span>{label} <ArrowRight size={20} /></span>
-              </Link>)}
-              <Link href={browseHref("/local-driver", destination)} className={styles.experienceCard} style={{ backgroundImage: "linear-gradient(0deg,rgba(10,35,26,.83),rgba(10,35,26,.08) 80%),url(https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80)" }}><span className={styles.categoryIcon}><UsersRound size={21} /></span><span>Local drivers <ArrowRight size={20} /></span></Link>
-            </div>
           </section>
 
           <section className={styles.faqSection}><div><h2>Good to know before you go</h2><Link href="/help" className={styles.helpLink}>Visit the help centre <ArrowRight size={16} /></Link></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>

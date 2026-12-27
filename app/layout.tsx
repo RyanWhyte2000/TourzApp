@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 
 export const metadata: Metadata = {
   title: "Tourz | Experience Jamaica beyond the resort",
-  description: "Discover Jamaica with Tourz. Find island stays, local food, and transport, and build a free trip itinerary with a clear USD budget.",
+  description: "Discover Jamaica with Tourz. Find upcoming events, island stays, local food, transport and local experiences across Jamaica.",
 };
 
 export default function RootLayout({
