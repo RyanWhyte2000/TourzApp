@@ -99,7 +99,7 @@ test("marketplace event card retains event fields, organizer artwork and ticket 
   const cardExports = {};
   const styles = { card: "card", marketplaceCard: "marketplaceCard" };
   vm.runInNewContext(cardSource, { exports: cardExports, require: name => name === "./events.module.css"
-    ? { __esModule: true, default: styles } : name === "@/lib/events/filters" ? modules[name] : require(name) });
+    ? { __esModule: true, default: styles } : name === "@/lib/events/filters" ? modules[name] : name === "@/lib/events/demo" ? jiti("../lib/events/demo.ts") : require(name) });
   // Isolated component fixture, never published or inserted into Supabase.
   const event = { id: "test", title: "Test event", event_type: "music", town: "Kingston", venue: "Test venue",
     starts_at: "2027-01-02T20:00:00Z", ends_at: null, description: "Test description", organizer: null,
